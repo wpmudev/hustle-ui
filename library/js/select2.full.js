@@ -4461,13 +4461,13 @@
             function AttachBody(decorated, $element, options) {
                 var dropdownParent = options.get('dropdownParent');
 
-                // Never pass data attributes or other strings to jQuery's HTML parser.
-                if (!(dropdownParent instanceof $) &&
-                    !(dropdownParent && dropdownParent.nodeType === 1)) {
-                    dropdownParent = document.body;
+                if (dropdownParent && dropdownParent.jquery) {
+                    this.$dropdownParent = dropdownParent;
+                } else if (dropdownParent && 1 === dropdownParent.nodeType) {
+                    this.$dropdownParent = $(dropdownParent);
+                } else {
+                    this.$dropdownParent = $(document.body);
                 }
-
-                this.$dropdownParent = $(dropdownParent);
 
                 decorated.call(this, $element, options);
             }

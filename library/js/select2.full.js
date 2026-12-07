@@ -4459,7 +4459,15 @@
             '../utils'
         ], function($, Utils) {
             function AttachBody(decorated, $element, options) {
-                this.$dropdownParent = $(options.get('dropdownParent') || document.body);
+                var dropdownParent = options.get('dropdownParent');
+
+                if (dropdownParent && dropdownParent.jquery) {
+                    this.$dropdownParent = dropdownParent;
+                } else if (dropdownParent && 1 === dropdownParent.nodeType) {
+                    this.$dropdownParent = $(dropdownParent);
+                } else {
+                    this.$dropdownParent = $(document.body);
+                }
 
                 decorated.call(this, $element, options);
             }
@@ -5410,7 +5418,7 @@
             }
 
             Options.prototype.fromElement = function($e) {
-                var excludedData = ['select2'];
+                var excludedData = ['select2', 'dropdownParent'];
 
                 if (this.options.multiple == null) {
                     this.options.multiple = $e.prop('multiple');

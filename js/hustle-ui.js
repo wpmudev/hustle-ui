@@ -4351,7 +4351,14 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
     });
     S2.define('select2/dropdown/attachBody', ['jquery', '../utils'], function ($, Utils) {
       function AttachBody(decorated, $element, options) {
-        this.$dropdownParent = $(options.get('dropdownParent') || document.body);
+        var dropdownParent = options.get('dropdownParent');
+        if (dropdownParent && dropdownParent.jquery) {
+          this.$dropdownParent = dropdownParent;
+        } else if (dropdownParent && 1 === dropdownParent.nodeType) {
+          this.$dropdownParent = $(dropdownParent);
+        } else {
+          this.$dropdownParent = $(document.body);
+        }
         decorated.call(this, $element, options);
       }
       AttachBody.prototype.bind = function (decorated, container, $container) {
@@ -4978,7 +4985,7 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
         this.options = Defaults.apply(this.options);
       }
       Options.prototype.fromElement = function ($e) {
-        var excludedData = ['select2'];
+        var excludedData = ['select2', 'dropdownParent'];
         if (this.options.multiple == null) {
           this.options.multiple = $e.prop('multiple');
         }
@@ -5860,17 +5867,47 @@ function _typeof(obj) { "@babel/helpers - typeof"; return _typeof = "function" =
   if ('object' !== _typeof(window.HUI)) {
     window.HUI = {};
   }
-  HUI.select2 = function () {
-    $('.hustle-ui').each(function () {
+  HUI.select2 = function (scope, dropdownParent) {
+    if (!scope) {
+      return;
+    }
+    var roots = $(scope);
+    var containers = roots.filter('.hustle-ui').add(roots.find('.hustle-ui'));
+    if (!containers.length) {
+      return;
+    }
+    var resolveDropdownParent = function resolveDropdownParent(candidate, fallback) {
+      if (candidate && candidate.jquery) {
+        return candidate;
+      }
+      if (candidate && 1 === candidate.nodeType) {
+        return $(candidate);
+      }
+      if (fallback && fallback.jquery) {
+        return fallback;
+      }
+      if (fallback && 1 === fallback.nodeType) {
+        return $(fallback);
+      }
+      return $(document.body);
+    };
+    containers.each(function () {
       var container = $(this);
       var moduleId = container.data('id');
-      var element = container.find('.hustle-select2');
-      element.HUIselect2({
-        dir: true === element.data('rtl-support') ? 'rtl' : 'ltr',
-        language: '' !== element.data('language') ? element.data('language') : 'en',
-        placeholder: '' !== element.data('placeholder') ? element.data('placeholder') : null,
-        dropdownCssClass: 'hustle-module-' + moduleId + ' hustle-dropdown',
-        minimumResultsForSearch: Infinity
+      var elements = container.find('select.hustle-select2');
+      var safeDropdownParent = resolveDropdownParent(dropdownParent, container);
+      elements.each(function () {
+        var element = $(this);
+        element.removeAttr('data-dropdown-parent');
+        element.removeData('dropdownParent');
+        element.HUIselect2({
+          dir: true === element.data('rtl-support') ? 'rtl' : 'ltr',
+          language: '' !== element.data('language') ? element.data('language') : 'en',
+          placeholder: '' !== element.data('placeholder') ? element.data('placeholder') : null,
+          dropdownCssClass: 'hustle-module-' + moduleId + ' hustle-dropdown',
+          dropdownParent: safeDropdownParent,
+          minimumResultsForSearch: Infinity
+        });
       });
     });
   };

@@ -14,13 +14,13 @@
 	* `enhance/modal-box` for improvements.
 	* `fix/modal-box` for bugfixing.
 2. Make your commits and push to the new branch you created.
-3. Edit `README.md` file and list your changes. Push to the new branch you created.
-4. File the new pull request agains `development` branch.
+3. Run `npm run changeset` and commit the generated file describing the change and version bump. Use `npm run changeset -- --empty` when no release is needed.
+4. File the new pull request against `development` branch.
 5. Assign someone to review your code.
 6. Once the PR is approved, the assigned reviewer will merge your changes in `development` branch.
 7. Delete your branch locally and make sure it does not exist remote.
 
-**Remember:** It is a good idea to create a Pull Request as soon as possible so everybody knows what's going on with the project from the PRs screen in Bitbucket.
+**Remember:** It is a good idea to create a Pull Request as soon as possible so everybody knows what's going on with the project on GitHub.
 
 ## Command Line
 
@@ -30,23 +30,8 @@
 
 ## Updating Hustle UI Library
 
-Requirements:
+Releases use Changesets and GitHub Actions. Add a changeset to your working branch,
+then open a PR against `development`. Review and merge the generated **Prepare
+Release** PR when ready to deploy. Do not bump versions or create release tags by hand.
 
-* Must be a developer member of the [WPMU DEV Organization](https://github.com/orgs/wpmudev/people).
-* Must be on `development` branch with a clean working directory.
-
-**Note:** The following commands handle all aspects of releasing the next version. Once ran, they will build all necessary files that corresponds to the semver version, commit them and publish to the correct branch.
-
-### Library Release
-
-```
-npm run deploy:hustle
-```
-
-### Showcase Release
-
-```
-npm run deploy:demo
-```
-
-**Important:** Remember to always run both commands since we need [showcase](https://github.com/wpmudev/hustle-ui/tree/gh-pages) synced with the same latest assets from the [library](https://github.com/wpmudev/hustle-ui/tree/master).
+See [RELEASING.md](RELEASING.md) for the full workflow and one-time repository setup.

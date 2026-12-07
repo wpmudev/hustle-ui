@@ -11,12 +11,11 @@ Please read through our [contributing guidelines](https://github.com/wpmudev/hus
 
 ## Release
 
-1. Review and merge all PRs into `development` branch.
-2. You will need to be added as member of [WPMU DEV Organization](https://github.com/orgs/wpmudev/people) before the next step.
-3. Run `npm run deploy:hustle`
-4. Run `npm run deploy:demo`
-5. Execute `git checkout master` (do not push commits directly to this branch and make sure there are no residual folders nor files form development branch).
-6. Assign the correct version executing `git tag v4.0.0`. Replace the version number with the correspondent new version.
-7. Push the version number using `git push --tags`
+Add a changeset with `npm run changeset` to each change that needs a release.
+Merging into `development` creates or updates a draft **Prepare Release** PR.
+Review it, mark it ready, and merge it to publish the library and showcase,
+create the `release/<version>` build branch, tag `master`, and create a GitHub release.
 
-**Remember:** Pull Requests will be approved **only** if have their changes listed on `CHANGELOG.md` file.
+See [RELEASING.md](RELEASING.md) for repository setup, required credentials,
+local checks, and recovery. The release PR generates `CHANGELOG.md`; individual
+feature and fix PRs should commit changeset files instead of editing it manually.

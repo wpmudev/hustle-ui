@@ -1,0 +1,91 @@
+name: Deploy & Release
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [development]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.ref == 'changeset-release/development' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployment credentials
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            echo '::error::Set PAT_TOKEN with Contents write access to this repository (see RELEASING.md).'
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          token: ${{ secrets.PAT_TOKEN }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Read release version and notes
+        id: meta
+        run: node scripts/release-metadata.cjs
+      - name: Configure Git
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git --hostname github.com
+      - name: Build all assets before publishing
+        if: steps.meta.outputs.tag_exists != 'true'
+        run: npm run build
+      - name: Save build output on release branch
+        if: steps.meta.outputs.tag_exists != 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --heads origin "refs/heads/release/$VERSION"; then
+            echo "Release branch already exists; keeping it for this retry."
+          else
+            git switch -c "release/$VERSION"
+            git add -f dist
+            git add public
+            git commit -m "build: Hustle UI v$VERSION"
+            git push origin "HEAD:refs/heads/release/$VERSION"
+          fi
+      - name: Publish library and showcase
+        if: steps.meta.outputs.tag_exists != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: npm run publish:assets
+      - name: Tag the published library
+        if: steps.meta.outputs.tag_exists != 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          git fetch origin master
+          git tag "v$VERSION" FETCH_HEAD
+          git push origin "refs/tags/v$VERSION"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "Release v$VERSION already exists."
+          else
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" \
+              --notes-file "$RUNNER_TEMP/hustle-release-notes.md"
+          fi

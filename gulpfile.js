@@ -1,7 +1,7 @@
 'use strict';
 
 // Import `src` and `dest` from gulp for use in the task.
-const { src, dest, series, task, watch } = require( 'gulp' );
+const { src, dest, parallel, series, task, watch } = require( 'gulp' );
 
 // ==================================================
 // Supported Packages
@@ -134,7 +134,6 @@ function HustleStyles() {
 	return src( hustle.watch.styles )
 		.pipe(
 			sass({ outputStyle: 'compressed' })
-			.on( 'error', sass.logError )
 		)
 		.pipe( autoprefixer( browsersList ) )
 		.pipe( header( banner ) )
@@ -191,13 +190,7 @@ function HustleFiles() {
 }
 
 // Build Hustle UI
-function HustleBuild( done ) {
-	HustleStyles();
-	HustleScripts();
-	HustleFonts();
-	HustleFiles();
-	done();
-}
+const HustleBuild = parallel( HustleStyles, HustleScripts, HustleFonts, HustleFiles );
 
 task( 'hustle:build', HustleBuild );
 
@@ -207,7 +200,6 @@ function ShowcaseStyles() {
 	return src( showcase.watch.styles )
 		.pipe(
 			sass({ outputStyle: 'compressed' })
-			.on( 'error', sass.logError )
 		)
 		.pipe( autoprefixer( browsersList ) )
 		.pipe( cleanCSS() )
@@ -256,12 +248,7 @@ function ShowcaseFonts() {
 }
 
 // Build Showcase
-function ShowcaseBuild( done ) {
-	ShowcaseStyles();
-	ShowcaseScripts();
-	ShowcaseFonts();
-	done();
-}
+const ShowcaseBuild = parallel( ShowcaseStyles, ShowcaseScripts, ShowcaseFonts );
 
 task( 'showcase:build', ShowcaseBuild );
 

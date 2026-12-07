@@ -5,6 +5,11 @@ For internal use in [WPMU DEV](https://wpmudev.org/) plugins.
 
 See our [showcase](https://wpmudev.github.io/hustle-ui/).
 
+Initialize Select2 inside a module with `HUI.select2( moduleContainer, dropdownParent )`.
+The optional dropdown parent must be a jQuery object or DOM element and defaults to
+the module container. `data-dropdown-parent` is ignored, and calling `HUI.select2()`
+without a scope does nothing (HUS-1732).
+
 ## Contributing
 
 Please read through our [contributing guidelines](https://github.com/wpmudev/hustle-ui/blob/development/CONTRIBUTING.md).

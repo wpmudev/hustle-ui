@@ -424,7 +424,7 @@
 						HUI.inputFilled();
 						HUI.inputRequired();
 						HUI.checkboxGdpr();
-						HUI.select2();
+						HUI.select2( container, container );
 						HUI.timepicker( '.hustle-time' );
 						HUI.datepicker( '.hustle-date' );
 

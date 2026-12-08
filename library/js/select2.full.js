@@ -4666,6 +4666,14 @@
                     $offsetParent[0].isConnected
                 ) {
                     parentOffset = $offsetParent.offset();
+
+                    // Positioned, scrolling parents use content coordinates.
+                    // The document's scroll is already included in offset().
+                    if ($offsetParent[0] !== document.body &&
+                        $offsetParent[0] !== document.documentElement) {
+                        parentOffset.top -= $offsetParent.scrollTop();
+                        parentOffset.left -= $offsetParent.scrollLeft();
+                    }
                 }
 
                 css.top -= parentOffset.top;

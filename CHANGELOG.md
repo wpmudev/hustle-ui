@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org/) for commit guidelines.
 
+## [2.2.1](https://github.com/wpmudev/hustle-ui/compare/v2.2.0...v2.2.1) (2026-12-08)
+#### 🐛 Bugs
+- **fix(select2):** Keep dropdown options aligned with their select inside scrolled popup and custom dropdown parents after HUS-1732.
+
 ## [2.2.0](https://github.com/wpmudev/hustle-ui/compare/v2.1.9...v2.2.0) (2026-12-07)
 #### 🐛 Bugs
 - **fix(select2):** Prevent stored XSS via `data-dropdown-parent` (HUS-1732). Scope `HUI.select2( scope, dropdownParent )` to the given module container and pass the dropdown parent explicitly. Ignore dropdown parents from data attributes and only accept jQuery objects or DOM elements, falling back to `document.body` for other values. Calls without a scope are now a no-op.

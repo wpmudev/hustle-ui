@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org/) for commit guidelines.
 
-## Unreleased
+## [2.2.1](https://github.com/wpmudev/hustle-ui/compare/v2.2.0...v2.2.1) (2026-12-08)
 #### 🐛 Bugs
 - **fix(select2):** Keep Mailchimp dropdown options aligned with their select inside scrolled popup and custom dropdown parents after HUS-1732.
 
